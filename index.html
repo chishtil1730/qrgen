@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>QR Code Generator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 24px; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background: radial-gradient(circle at top, #1b2a49, #0b1020 60%);
+      color: #eef2ff;
+    }
+    .card {
+      width: min(100%, 460px); padding: 32px; border-radius: 22px;
+      background: rgba(21, 29, 49, .96); border: 1px solid #293650;
+      box-shadow: 0 24px 70px #0007;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    p { margin: 0 0 24px; color: #aab6cc; line-height: 1.5; }
+    label { display: block; margin-bottom: 8px; font-size: 14px; color: #cbd5e1; }
+    input {
+      width: 100%; padding: 14px 15px; border-radius: 11px;
+      border: 1px solid #3a4965; background: #0d1425; color: white;
+      font-size: 16px; outline: none;
+    }
+    input:focus { border-color: #7c9cff; }
+    button, a.download {
+      display: block; width: 100%; margin-top: 14px; padding: 13px 16px;
+      border: 0; border-radius: 11px; background: #8ba5ff; color: #081126;
+      font-size: 15px; font-weight: 700; text-align: center;
+      text-decoration: none; cursor: pointer;
+    }
+    #result {
+      display: none; margin-top: 24px; padding: 20px; border-radius: 14px;
+      background: white; text-align: center;
+    }
+    #qr { display: flex; justify-content: center; align-items: center; }
+    #qr img, #qr canvas { display: block; max-width: 100%; height: auto; }
+    #error { min-height: 20px; margin-top: 12px; color: #ff9a9a; font-size: 14px; }
+    .download { background: #dce5ff !important; }
+    .hint { margin: 14px 0 0; font-size: 12px; color: #8290a8; text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>QR Code Generator</h1>
+    <p>Paste a website link or any text. Generate a QR code and download it as a PNG.</p>
+    <form id="form">
+      <label for="data">Website link or text</label>
+      <input id="data" type="text" placeholder="https://example.com" maxlength="2000" required>
+      <button type="submit">Generate QR Code</button>
+    </form>
+    <div id="error" role="status"></div>
+    <section id="result">
+      <div id="qr"></div>
+      <a id="download" class="download" download="qrcode.png">Download PNG</a>
+    </section>
+    <div class="hint">QR codes are generated locally in your browser.</div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const form = document.getElementById('form');
+    const input = document.getElementById('data');
+    const result = document.getElementById('result');
+    const qrContainer = document.getElementById('qr');
+    const download = document.getElementById('download');
+    const error = document.getElementById('error');
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const value = input.value.trim();
+      error.textContent = '';
+      if (!value) return;
+
+      if (typeof QRCode === 'undefined') {
+        error.textContent = 'QR library failed to load. Check your internet connection and refresh.';
+        return;
+      }
+
+      qrContainer.innerHTML = '';
+      try {
+        new QRCode(qrContainer, {
+          text: value,
+          width: 260,
+          height: 260,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+
+        result.style.display = 'block';
+        setTimeout(() => {
+          const canvas = qrContainer.querySelector('canvas');
+          const img = qrContainer.querySelector('img');
+          const imageUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+          if (imageUrl) {
+            download.href = imageUrl;
+          } else {
+            error.textContent = 'Could not prepare the QR image. Please try again.';
+          }
+        }, 100);
+      } catch (e) {
+        result.style.display = 'none';
+        error.textContent = 'Could not generate this QR code. Try shorter text.';
+      }
+    });
+  </script>
+</body>
+</html>
