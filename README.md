@@ -1,4 +1,4 @@
-# Static QR Code Generator
+# QR Code Generator
 
 This is a static website. No Python backend, API routes, build command, or environment variables are needed.
 
